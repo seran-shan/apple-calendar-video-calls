@@ -1,44 +1,45 @@
-# Zoom and Teams extensions for Apple Calendar
+# Video Calls for Calendar
 
-**Calendar Providers** adds Zoom and Microsoft Teams to the **Add Video Call** menu in Apple Calendar on macOS. Choose a provider while editing an event and Calendar attaches the reusable attendee link you saved for that service. Each entry has its own icon.
+Adds Zoom, Microsoft Teams, Google Meet, Webex, Whereby and Jitsi Meet to the **Add Video Call** menu in Apple Calendar on macOS. Pick one while editing an event and Calendar attaches your meeting link, with the service's own icon.
 
 ## Install
 
-On a Mac with macOS 14 or later and the Xcode 15 or newer command-line toolchain, run:
+Needs macOS 14+, Xcode and [`just`](https://github.com/casey/just).
 
 ```sh
-git clone https://github.com/seran-shan/calendar-providers.git
-cd calendar-providers
-./scripts/install.sh
+git clone https://github.com/seran-shan/apple-calendar-video-calls.git
+cd apple-calendar-video-calls
+just install
 ```
 
-The installer builds and signs the app locally, installs it in `~/Applications`, and opens its settings. It picks up each provider’s icon from the corresponding installed Mac app while building. An original fallback icon is included for each service. To refresh the icons after installing Zoom or Teams, run the installer again.
+This builds and signs the app locally, installs it in `~/Applications`, registers its Calendar extensions and opens the settings. Icons come from the vendors' Mac apps when they are installed; other services get a generated icon. Quit and reopen Calendar if it was running.
 
-## Set up a room
+## Use
 
-1. Open **Calendar Providers**. Paste your Zoom personal room’s **attendee join link**, a Microsoft Teams meeting link intended for reuse, or both. Click **Save**.
-2. In **Apple Calendar**, open an event you organize, click **Add Location or Video Call**, and open the video call menu.
-3. Choose **Zoom** or **Microsoft Teams**. The event uses the saved URL for that service. If Calendar was open during installation and the entries are missing, quit and reopen Calendar.
+1. In **Video Calls for Calendar**, paste a link for each service you use. Links save as you type; clear a field to hide that service from Calendar.
+2. In Calendar, open an event you organize, click **Add Location or Video Call** and choose a service.
 
-Choose links you control and intend to share with everyone invited. Each service reuses its saved room across events. To use a different room for future selections, update the link in settings. The app stores the links in local preferences. Each extension reads those preferences and returns a conference descriptor to Calendar.
+Zoom, Teams, Meet, Webex and Whereby attach the reusable link you saved, such as your Zoom personal room's attendee link. Jitsi Meet takes a server address (`https://meet.jit.si` or your own) and creates a new meeting each time.
 
-## Development
+To uninstall, move the app to the Trash and reopen Calendar.
 
-Use Conventional Commits, for example `fix: preserve encoded Teams passcodes`.
-
-The Swift settings app embeds two sandboxed EventKit extensions. They share the same implementation and have distinct bundle IDs and icon resources. The provider icon is selected when the app is built. To build with the repository’s original icons and check the bundle:
+## Develop
 
 ```sh
-./scripts/build.sh --generic-icons
-./scripts/test.sh
+just test       # unit tests (Swift Testing)
+just build      # build/Video Calls for Calendar.app, signed and checked
+just install    # build, install and register
+just logs       # stream extension errors while you use Calendar
 ```
 
-On a Mac where the app has been installed and opened, check that macOS registered both providers:
+Open `Package.swift` in Xcode to edit and run tests. The code lives in three places:
 
-```sh
-./scripts/verify.sh --registered "$HOME/Applications/Calendar Providers.app"
-```
+- `Sources/VideoCallsCore` holds the provider catalog, link validation and saved links. To add a service, add one entry to `Provider.all`.
+- `Sources/VideoCalls` is the settings window. `Sources/VideoCallsExtension` is the Calendar extension. Its binary is copied into one `.appex` per provider, because Calendar shows each extension's icon.
+- `Sources/bundle` assembles and ad-hoc signs the app.
 
-Set `CALENDAR_PROVIDERS_INSTALL_DIR` to choose a different install directory. Pass `--no-open` to the installer for unattended installs. To uninstall, move **Calendar Providers.app** to the Trash and reopen Calendar.
+Calendar passes no event details to extensions, so a provider can return a saved link or a new one, but not one based on the event's title or guests.
 
-The project’s code and original artwork use the [MIT license](LICENSE). Zoom and Microsoft Teams are trademarks of their respective owners.
+Use Conventional Commits, for example `fix: accept Webex personal room links`.
+
+Code is [MIT licensed](LICENSE). Service names and icons belong to their owners.
