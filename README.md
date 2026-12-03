@@ -24,6 +24,8 @@ Choose links you control and intend to share with everyone invited. Each service
 
 ## Development
 
+Use Conventional Commits, for example `fix: preserve encoded Teams passcodes`.
+
 The Swift settings app embeds two sandboxed EventKit extensions. They share the same implementation and have distinct bundle IDs and icon resources. The provider icon is selected when the app is built. To build with the repository’s original icons and check the bundle:
 
 ```sh

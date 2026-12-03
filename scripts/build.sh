@@ -22,6 +22,6 @@ python3 scripts/package.py "$stage" "$@"
 app="$stage/Calendar Providers.app"
 scripts/verify.sh "$app"
 
-python3 scripts/replace-bundle.py "$app" "$PWD/build/Calendar Providers.app"
+python3 scripts/replace_bundle.py "$app" "$PWD/build/Calendar Providers.app"
 
 echo "Built $PWD/build/Calendar Providers.app"

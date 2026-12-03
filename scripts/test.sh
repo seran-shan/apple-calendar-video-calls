@@ -10,5 +10,5 @@ test_dir="$(mktemp -d "$PWD/build/tests.XXXXXX")"
 trap 'rm -rf "$test_dir"' EXIT
 xcrun swiftc -swift-version 5 -target "$(uname -m)-apple-macos14.0" \
   -module-cache-path "$PWD/build/ModuleCache" -parse-as-library Sources/Shared/*.swift \
-  Sources/Extension/*.swift Sources/Tests/*.swift -o "$test_dir/ProviderTests"
+  Sources/Extension/*.swift Tests/*.swift -o "$test_dir/ProviderTests"
 "$test_dir/ProviderTests"

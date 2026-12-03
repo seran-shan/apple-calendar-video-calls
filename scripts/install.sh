@@ -25,7 +25,7 @@ target="$install_dir/$name"
 ditto "$project_dir/build/$name" "$staging/$name"
 "$project_dir/scripts/verify.sh" "$staging/$name"
 
-python3 "$project_dir/scripts/replace-bundle.py" "$staging/$name" "$target"
+python3 "$project_dir/scripts/replace_bundle.py" "$staging/$name" "$target"
 
 echo "Installed $target"
 if "$launch"; then
