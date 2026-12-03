@@ -1,4 +1,4 @@
-name: Check macOS app
+name: Check
 
 on: [push, pull_request]
 
@@ -10,9 +10,5 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - name: Test saved links and conference providers
-        run: ./scripts/test.sh
-      - name: Build with the original icons
-        run: ./scripts/build.sh --generic-icons
-      - name: Check that macOS discovers both extensions
-        run: ./scripts/verify.sh --registered
+      - uses: extractions/setup-just@v3
+      - run: just test build register
